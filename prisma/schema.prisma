@@ -1,0 +1,50 @@
+// generator client {
+//   provider   = "prisma-client"
+//   output     = "../src/generated/prisma"
+//   engineType = "client"
+//   runtime    = "bun"
+// }
+
+generator kysely {
+  provider = "prisma-kysely"
+
+  // Optionally provide a destination directory for the generated file
+  // and a filename of your choice
+  output       = "../src/database"
+  fileName     = "kysely.types.ts"
+  // Optionally generate runtime enums to a separate file
+  enumFileName = "kysely.enums.ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  email     String    @unique
+  password  String
+  isActive  Boolean   @default(true)
+  birth     DateTime?
+  document  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now()) @updatedAt
+  role_id   Int
+  photo_url String?
+  roles     Roles     @relation(fields: [role_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([email], map: "user_email_idx")
+  @@index([document], map: "user_document_idx")
+  @@index([email, document], map: "user_email_document_idx")
+  @@map("users")
+}
+
+model Roles {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users User[]
+
+  @@index(fields: [name], map: "roles_name_idx")
+  @@map("roles")
+}
